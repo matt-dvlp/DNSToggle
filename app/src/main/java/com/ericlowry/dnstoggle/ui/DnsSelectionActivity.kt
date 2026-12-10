@@ -89,19 +89,10 @@ class DnsSelectionActivity : AppCompatActivity() {
 		}
 
 		lifecycleScope.launch {
-			val prefs = (application as DnsToggleApplication).getPrefs()
-			val enableStrictOff = prefs.getBoolean(Constants.PREF_ENABLE_STRICT_OFF_OPTION, false)
 
 			val hostnames = HostnameRepository.dnsHostnames.first { it != null } ?: emptyList()
 
-			if (hostnames.isEmpty() && !enableStrictOff) {
-				startActivity(Intent(this@DnsSelectionActivity, MainActivity::class.java).apply {
-					flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-				})
-				finish()
-				return@launch
-			}
-
+			// Always show the popup (even with no saved hostname) so the Timer button is reachable.
 			setupPopup(hostnames)
 		}
 	}
