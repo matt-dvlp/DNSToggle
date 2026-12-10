@@ -72,6 +72,36 @@
 		</LinearLayout>
 
 		<LinearLayout
+			android:id="@+id/rowTimer"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="4dp"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			app:layout_constraintTop_toBottomOf="@id/rowPrivateDns">
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/btnTimerMain"
+				style="@style/Widget.Material3.Button.TonalButton"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:ellipsize="end"
+				android:maxLines="1"
+				tools:text="⌛ Turn off for 15 minutes" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/btnTimerChange"
+				style="@style/Widget.Material3.Button.TonalButton"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:contentDescription="@string/timer_change_duration"
+				android:minWidth="0dp"
+				android:text="▾" />
+		</LinearLayout>
+
+		<LinearLayout
 			android:id="@+id/dnsHostnamesHeader"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
@@ -80,7 +110,7 @@
 			android:layout_marginEnd="4dp"
 			android:gravity="center_vertical"
 			android:orientation="horizontal"
-			app:layout_constraintTop_toBottomOf="@id/rowPrivateDns">
+			app:layout_constraintTop_toBottomOf="@id/rowTimer">
 
 			<TextView
 				android:layout_width="0dp"
