@@ -407,7 +407,7 @@ class MiscSettingsController(
 	}
 
 	private fun updateLauncherComponentState(isHidden: Boolean) {
-		val componentName = ComponentName(activity, "${activity.packageName}.LauncherActivity")
+		val componentName = ComponentName(activity, "com.ericlowry.dnstoggle.LauncherActivity") // class name uses the namespace, not the applicationId (differs in debug)
 		val newState = if (isHidden) {
 			PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 		} else {
