@@ -21,7 +21,6 @@ import com.ericlowry.dnstoggle.ui.dialog.DnsDialogHelper
 import com.ericlowry.dnstoggle.util.AuthManager
 import com.ericlowry.dnstoggle.util.NetworkUtils
 import com.ericlowry.dnstoggle.util.PermissionHelper
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -72,7 +71,7 @@ class DnsSectionController(
 		this.switchDisableDnsTest = switchDisableDnsTest
 
 		setupDnsToggle()
-		setupTimerButton()
+		setupTimerRow()
 		setupAddHostname()
 		setupHostnamesRecyclerView()
 		setupDisableDnsTest()
@@ -108,7 +107,7 @@ class DnsSectionController(
 		}
 		viewModel.privateDnsMode.observe(activity) {
 			updateToggleLabel()
-			updateTimerButton()
+			updateTimerRow()
 		}
 	}
 
@@ -207,46 +206,46 @@ class DnsSectionController(
 		}
 	}
 
-	// ---- Timer button (under the Private DNS switch) ----
+	private lateinit var rowTimer: View
+	private lateinit var tvTimerLabel: TextView
 
-	private lateinit var btnTimerMain: MaterialButton
-	private lateinit var btnTimerChange: MaterialButton
+	private fun setupTimerRow() {
+		rowTimer = activity.findViewById(R.id.rowTimer)
+		tvTimerLabel = activity.findViewById(R.id.tvTimerLabel)
 
-	private fun setupTimerButton() {
-		btnTimerMain = activity.findViewById(R.id.btnTimerMain)
-		btnTimerChange = activity.findViewById(R.id.btnTimerChange)
-
-		btnTimerMain.setOnClickListener {
-			withAuth {
-				if (TimedToggleManager.getActiveTimer(activity) != null) {
-					TimedToggleManager.cancel(activity)
-					updateTimerButton()
-				} else {
-					startTimer(TimedToggleManager.getLastMinutes(activity))
-				}
+		rowTimer.setOnClickListener {
+			if (TimedToggleManager.getActiveTimer(activity) != null) {
+				showCancelTimerDialog()
+			} else {
+				showTimerDurationDialog()
 			}
 		}
 
-		btnTimerChange.setOnClickListener {
-			val labels = activity.resources.getStringArray(R.array.timer_duration_labels)
-			MaterialAlertDialogBuilder(activity)
-				.setTitle(R.string.timer_dialog_title_choose)
-				.setSingleChoiceItems(
-					labels,
-					TimedToggleManager.DURATION_MINUTES.indexOf(
-						TimedToggleManager.getLastMinutes(activity)
-					)
-				) { dialog, which ->
-					dialog.dismiss()
-					val minutes = TimedToggleManager.DURATION_MINUTES[which]
-					TimedToggleManager.setLastMinutes(activity, minutes)
-					withAuth { startTimer(minutes) }
-				}
-				.setNegativeButton(R.string.cancel, null)
-				.show()
-		}
+		updateTimerRow()
+	}
 
-		updateTimerButton()
+	private fun showTimerDurationDialog() {
+		val enable = viewModel.privateDnsMode.value != Constants.DNS_MODE_HOSTNAME
+		MaterialAlertDialogBuilder(activity)
+			.setTitle(if (enable) R.string.timer_dialog_title_on else R.string.timer_dialog_title_off)
+			.setItems(R.array.timer_duration_labels) { _, which ->
+				withAuth { startTimer(TimedToggleManager.DURATION_MINUTES[which], enable) }
+			}
+			.setNegativeButton(R.string.cancel, null)
+			.show()
+	}
+
+	private fun showCancelTimerDialog() {
+		MaterialAlertDialogBuilder(activity)
+			.setTitle(R.string.timer_cancel)
+			.setPositiveButton(R.string.timer_cancel) { _, _ ->
+				withAuth {
+					TimedToggleManager.cancel(activity)
+					updateTimerRow()
+				}
+			}
+			.setNegativeButton(R.string.close, null)
+			.show()
 	}
 
 	private fun withAuth(action: () -> Unit) {
@@ -266,12 +265,11 @@ class DnsSectionController(
 		}
 	}
 
-	private fun startTimer(minutes: Int) {
+	private fun startTimer(minutes: Int, enable: Boolean) {
 		if (!PermissionHelper.hasSecureSettingsPermission(activity)) {
 			onShowInitialPermissionDialog()
 			return
 		}
-		val enable = viewModel.privateDnsMode.value != Constants.DNS_MODE_HOSTNAME
 		activity.lifecycleScope.launch {
 			val result = withContext(Dispatchers.IO) {
 				TimedToggleManager.start(activity, minutes, enable)
@@ -281,31 +279,25 @@ class DnsSectionController(
 			}
 			viewModel.refreshSystemSettings()
 			onRequestTileUpdate()
-			updateTimerButton()
+			updateTimerRow()
 		}
 	}
 
-	private fun updateTimerButton() {
-		if (!::btnTimerMain.isInitialized) {
+	private fun updateTimerRow() {
+		if (!::rowTimer.isInitialized) {
 			return
 		}
 		val timer = TimedToggleManager.getActiveTimer(activity)
 		if (timer != null) {
 			val time = android.text.format.DateFormat.getTimeFormat(activity)
 				.format(java.util.Date(timer.expiresAtMillis))
-			btnTimerMain.text = activity.getString(R.string.timer_main_cancel, time)
-			btnTimerChange.visibility = View.GONE
+			tvTimerLabel.text = activity.getString(
+				if (timer.timedEnabled) R.string.timer_status_back_off else R.string.timer_status_back_on,
+				time
+			)
 		} else {
 			val isEnabled = viewModel.privateDnsMode.value == Constants.DNS_MODE_HOSTNAME
-			val duration = TimedToggleManager.durationLabel(
-				activity,
-				TimedToggleManager.getLastMinutes(activity)
-			)
-			btnTimerMain.text = activity.getString(
-				if (isEnabled) R.string.timer_main_turn_off else R.string.timer_main_turn_on,
-				duration
-			)
-			btnTimerChange.visibility = View.VISIBLE
+			tvTimerLabel.setText(if (isEnabled) R.string.timer_row_turn_off else R.string.timer_row_turn_on)
 		}
 	}
 

@@ -471,11 +471,7 @@
 	<string name="timer_status_back_on">Turns back on at %1$s</string>
 	<!-- Status line while a timer is holding Private DNS on. %1$s is a clock time. -->
 	<string name="timer_status_back_off">Turns back off at %1$s</string>
-	<!-- Main-screen timer button. %1$s is a duration such as "15 minutes". -->
-	<string name="timer_main_turn_off">⌛ Turn off for %1$s</string>
-	<string name="timer_main_turn_on">⌛ Turn on for %1$s</string>
-	<!-- Main-screen timer button while a timer runs. %1$s is a clock time. -->
-	<string name="timer_main_cancel">⌛ Cancel timer · until %1$s</string>
-	<string name="timer_change_duration">Choose another duration</string>
-	<string name="timer_dialog_title_choose">Choose a duration</string>
+	<!-- Timer row in the Private DNS card, shown while no timer runs. -->
+	<string name="timer_row_turn_off">Turn off for…</string>
+	<string name="timer_row_turn_on">Turn on for…</string>
 </resources>

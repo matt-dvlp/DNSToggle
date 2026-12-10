@@ -45,24 +45,6 @@ object TimedToggleManager {
 		val timedEnabled: Boolean
 	)
 
-	private const val KEY_LAST_MINUTES = "last_minutes"
-
-	/** The duration picked last, used by the one-tap button on the main screen. */
-	fun getLastMinutes(context: Context): Int {
-		val m = prefs(context).getInt(KEY_LAST_MINUTES, 15)
-		return if (m in DURATION_MINUTES) m else 15
-	}
-
-	fun setLastMinutes(context: Context, minutes: Int) {
-		prefs(context).edit { putInt(KEY_LAST_MINUTES, minutes) }
-	}
-
-	fun durationLabel(context: Context, minutes: Int): String {
-		val labels = context.resources.getStringArray(com.ericlowry.dnstoggle.R.array.timer_duration_labels)
-		val i = DURATION_MINUTES.indexOf(minutes)
-		return if (i in labels.indices) labels[i] else "$minutes min"
-	}
-
 	private fun prefs(context: Context): SharedPreferences =
 		context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
