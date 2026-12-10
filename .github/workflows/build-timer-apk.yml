@@ -1,0 +1,50 @@
+name: Build timer APK
+
+# Fork-only. Builds a debug APK (package com.ericlowry.dnstoggle.debug, so it installs next to the
+# normal DNS Toggle) and publishes it as the "timer-latest" pre-release. Signed with a fixed
+# throwaway test key, so a newer build installs over an older one without uninstalling.
+on:
+  push:
+    branches: [ timer ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-configuration-cache
+
+      - name: Build debug APK
+        run: >
+          ./gradlew assembleDebug -x testDebugUnitTest --no-configuration-cache
+          -Pandroid.injected.signing.store.file=${{ github.workspace }}/.github/test-build/debug.keystore
+          -Pandroid.injected.signing.store.password=android
+          -Pandroid.injected.signing.key.alias=androiddebugkey
+          -Pandroid.injected.signing.key.password=android
+
+      - name: Publish as a downloadable pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/*.apk dnstoggle-timer.apk
+          gh release delete timer-latest --cleanup-tag --yes || true
+          gh release create timer-latest dnstoggle-timer.apk --prerelease \
+            --title "DNS Toggle timer build" \
+            --notes "Test build of commit ${GITHUB_SHA}. Installs as DNS Toggle (debug) next to the normal app." \
+            --target "${GITHUB_SHA}"

@@ -44,6 +44,11 @@ android {
 	}
 
 	buildTypes {
+		debug {
+			// Lets a debug build be installed next to the F-Droid/IzzyOnDroid release.
+			applicationIdSuffix = ".debug"
+			versionNameSuffix = "-debug"
+		}
 		release {
 			isMinifyEnabled = true
 			isShrinkResources = true
